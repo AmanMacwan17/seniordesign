@@ -4,9 +4,10 @@
     <xacro:include filename="common.urdf.xacro"/>
     <xacro:include filename="chassis.urdf.xacro"/>
     <xacro:include filename="wheel.urdf.xacro"/>
+    <xacro:include filename="inertial_macros.xacro"/>
 
     <!-- Chassis Measurements -->
-    <xacro:property name="body_z_offset"           value="${-2.5*cm2m}" />
+    <xacro:property name="body_z_offset"           value="${-3.7*cm2m}" />
     <xacro:property name="body_x_offset"           value="0.035" />
 
     <!-- Wheel Measurements -->
@@ -19,11 +20,12 @@
     <xacro:property name="wheel_drop_z"            value="${wheel_height + wheel_drop_offset_z}"/>
     <xacro:property name="base_link_z_offset"      value="${6.42*cm2m}"/>
     -->
-    <xacro:property name="distance_between_wheels" value="${23.3*cm2m}" />
+    <xacro:property name="base_link_z_offset"      value="${9.2*cm2m}"/>
+
+    <xacro:property name="distance_between_wheels" value="${body_length + wheel_width}" />
     <xacro:property name="wheel_drop_offset_z"     value="${3.5*mm2m}"/>
-    <xacro:property name="wheel_height"            value="${-2.75*cm2m}" />
+    <xacro:property name="wheel_height"            value="${-wheel_radius * 2}" />
     <xacro:property name="wheel_drop_z"            value="${wheel_height + wheel_drop_offset_z}"/>
-    <xacro:property name="base_link_z_offset"      value="${9*cm2m}"/>
 
     <!-- First link of the Robot, centered around wheel -->
     <link name="base_link">
@@ -43,5 +45,37 @@
     <xacro:wheel name="right">
         <origin xyz="0 ${-distance_between_wheels/2} ${wheel_drop_z  + base_link_z_offset}" rpy="${pi/2} 0 0"/>
     </xacro:wheel>
+
+    <!-- TODO: Seperate the caster wheel later -->
+
+    <joint name="caster_wheel_joint" type="fixed">
+        <parent link="chassis"/>
+        <child link="caster_wheel"/>
+        <origin xyz="0.07 0 ${-3.3*cm2m}"/>
+    </joint>
+
+    <link name="caster_wheel">
+        <visual>
+            <geometry>
+                <sphere radius="${3.3*cm2m}"/>
+            </geometry>
+            <material name="white">
+                <color rgba="1 1 1 1"/>
+            </material>
+        </visual>
+        <!-- TODO: Measure the actual collision -->
+        <collision>
+            <geometry>
+                <sphere radius="${3.3*cm2m}"/>
+            </geometry>
+            <material name="white">
+                <color rgba="1 1 1 1"/>
+            </material>
+        </collision>
+        <!-- TODO: Calculate the mass of the caster wheel -->
+        <xacro:inertial_sphere mass="0.1" radius="${3.3*cm2m}">
+            <origin xyz=" 0.035 0 ${-3.7*cm2m + 9.2*cm2m}" rpy="0 0 0"/>
+        </xacro:inertial_sphere>
+    </link>
 
 </robot>

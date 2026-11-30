@@ -1,7 +1,35 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-<xacro:macro name="wheel" params="name parent_link:=base_link *origin">
+
+    <!-- Including Common File -->
+    <xacro:include filename="inertial_macros.xacro"/>
+
+    <!-- Same Properties copied from iRobot Create 3 -->
+    <xacro:property name="wheel_mass"   value="0.2" />
+    <!-- <xacro:property name="radius" value="${3.575*cm2m}" /> -->
+    <xacro:property name="wheel_radius" value="${3.3*cm2m}" />
+    <!-- <xacro:property name="width"  value="${1.5*cm2m}" /> -->
+    <xacro:property name="wheel_width"  value="${2.4*cm2m}" />
+
+    <xacro:macro name="wheel" params="name parent_link:=base_link *origin">
+
+
+    <!--
+            standoff height: 10mm
+            caster wheel assembly height: 35mm
+            caster wheel diameter: 25mm
+            caster wheel width: 11.5mm
+
+        caster assembly height + standoff total height: 10+35 = 45mm
+
+        caster is ~18mm from from of chassis
+
+
+
+        wheel is 10cm from other edge of chsasis
+    -->
+
 
     <!-- Including Common File -->
     <xacro:include filename="common.urdf.xacro" />
@@ -9,14 +37,6 @@
     <!-- Setup name for link and joint -->
     <xacro:property name="wheel_link_name"  value="${name}_wheel"/>
     <xacro:property name="wheel_joint_name" value="${wheel_link_name}_joint"/>
-
-    <!-- Same Properties copied from iRobot Create 3 -->
-    <xacro:property name="mass"   value="0.2" />
-    <!-- <xacro:property name="radius" value="${3.575*cm2m}" /> -->
-    <xacro:property name="radius" value="${6.6*cm2m}" />
-    <!-- <xacro:property name="width"  value="${1.5*cm2m}" /> -->
-    <xacro:property name="width"  value="${2.4*cm2m}" />
-
 
 
     <joint name="${wheel_joint_name}" type="continuous">
@@ -29,13 +49,27 @@
     <link name="${wheel_link_name}">
         <visual>
             <geometry>
-                <cylinder length="${width}" radius="${radius}"/>
+                <cylinder length="${wheel_width}" radius="${wheel_radius}"/>
             </geometry>
             <!-- Give black color to wheels in Rviz -->
             <material name="yello">
                 <color rgba="0.921 0.737 0.184 1"/>
             </material>
         </visual>
+        <!-- TODO: Measure the actual collision -->
+        <collision>
+            <geometry>
+                <cylinder length="${wheel_width}" radius="${wheel_radius}"/>
+            </geometry>
+            <!-- Give black color to wheels in Rviz -->
+            <material name="yello">
+                <color rgba="0.921 0.737 0.184 1"/>
+            </material>
+        </collision>
+        <!-- TODO: Calculate the mass of the wheel -->
+        <xacro:inertial_cylinder mass="0.1" length="${wheel_width}" radius="${wheel_radius}">
+            <xacro:insert_block name="origin"/>
+        </xacro:inertial_cylinder>
 
 <!--
 
@@ -44,7 +78,7 @@
                 <cylinder length="${width}" radius="${radius}"/>
             </geometry>
         </collision>
-        <xacro:inertial_cylinder mass="${mass}" radius="${radius}" length="${width}" />
+        <xacro:inertial_cylinder mass="${wheel_mass}" radius="${radius}" length="${width}" />
 
 -->
 

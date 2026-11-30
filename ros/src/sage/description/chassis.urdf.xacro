@@ -3,6 +3,7 @@
 
     <!-- Including Common File -->
     <xacro:include filename="common.urdf.xacro" />
+    <xacro:include filename="inertial_macros.xacro"/>
 
     <!-- Same Properties copied from iRobot Create 3 -->
     <xacro:property name="body_z_offset"           value="${-2.5*cm2m}" />
@@ -11,15 +12,35 @@
     <xacro:property name="body_radius"             value="${16.4*cm2m}" />
     <xacro:property name="body_length"             value="${6*cm2m}" />
 
+    <xacro:property name="body_width"              value="${22*cm2m}" />
+    <xacro:property name="body_length"             value="${9.85*cm2m}" />
+    <xacro:property name="body_height"             value="${0.23*cm2m}" />
+
+
     <link name="chassis">
         <visual>
             <geometry>
-                <cylinder length="${body_length}" radius="${body_radius}"/>
+                <!-- <cylinder length="${body_length}" radius="${body_radius}"/> -->
+                <box size="${body_width} ${body_length} ${body_height}"/>
             </geometry>
             <material name="black">
                 <color rgba="0.1098 0.1098 0.1098 0.95"/>
             </material>
         </visual>
+        <!-- TODO: Measure the actual collision -->
+        <collision>
+            <geometry>
+                <!-- <cylinder length="${body_length}" radius="${body_radius}"/> -->
+                <box size="${body_width} ${body_length} ${body_height}"/>
+            </geometry>
+            <material name="black">
+                <color rgba="0.1098 0.1098 0.1098 0.95"/>
+            </material>
+        </collision>
+        <!-- TODO: Calculate the mass of the chassis -->
+        <xacro:inertial_box mass="0.5" x="${body_width}" y="${body_length}" z="${body_height}">
+            <origin xyz=" 0.035 0 ${-3.7*cm2m + 9.2*cm2m}"/>
+        </xacro:inertial_box>
     </link>
 
 </robot>
